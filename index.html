@@ -128,6 +128,14 @@ pre,code{background:#112e35;color:#9cf4db}#toast{background:#12333c;border-color
 #fleetPanel{scroll-margin:20px}
 @media(max-width:1050px){#fleet{grid-template-columns:1fr}#fleetList{max-height:270px}}
 @media(max-width:600px){#fleet section{padding:12px}#fleet .fstats b{font-size:18px}.fstats>div{padding:11px}#fleet .tabs button{font-size:12px}body{padding-bottom:85px}aside nav{position:fixed;inset:auto 0 0;z-index:10;background:var(--card);border-top:1px solid var(--border);padding:8px 4px calc(9px + env(safe-area-inset-bottom))}aside nav button{flex:1}#fleet .fleet-row{padding:10px 8px}#fleetPanel{scroll-margin:8px}}
+
+#controls{gap:10px;display:flex;flex-wrap:wrap;align-items:center}
+#controls select{flex:1 1 155px;min-width:0}
+#controls button{min-height:44px}
+#linkMode{direction:ltr}
+#linkNote{line-height:1.9;display:block}
+#fleet :is(button,select,input):focus-visible{outline:2px solid var(--g);outline-offset:3px}
+@media(max-width:540px){#controls select{flex-basis:100%}#controls button{flex:1}}
 </style>
 <aside><div class="logo" dir="ltr"><svg viewBox="0 0 42 42"><path fill="#00b19c" d="M2 12 21 2 40 12 21 22Z"/><path fill="#007966" d="M2 18 21 28 40 18V25L21 35 2 25Z"/><path fill="#ef9458" d="M2 30 15 37 10 40 2 36Z"/></svg><div>Flux<span>Pack</span></div></div>
 <div class="cap">فضای مدیریت</div><nav id="nav"></nav>
@@ -314,6 +322,7 @@ function bench(){
  const columns=['method','status',...criteria,'score']
  const values=list.map(r=>columns.map(k=>r[k]??''))
  $('comparison').innerHTML='<table dir="ltr"><tr>'+columns.slice(2,-1).reduce((s,k)=>s+'<th>'+k+'</th>','<th>Method</th>')+'</tr>'+[result,other].filter(Boolean).map((rep,i)=>rep.rows.filter(r=>r.ok).map(r=>'<tr><td>'+r.method+' · '+(i?'B':'A')+'</td>'+criteria.map(k=>'<td>'+(r[k]??'—')+'</td>').join('')+'</tr>').join('')).join('')+'</table>'
+ $('raw').hidden=$('csv').hidden=!result?.rows?.length
  $('raw').onclick=()=>save('report.json',result?.rows||[])
  $('csv').onclick=()=>{const a=document.createElement('a');a.download='report.csv';a.href=URL.createObjectURL(new Blob([[columns,...values].map(row=>row.join(',')).join('\n')],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
  put('weightText',$('custom').checked?'Custom':'پینگ '+fa(weight)+'٪ · آپلود '+fa(100-weight)+'٪')
@@ -337,11 +346,12 @@ function render(){
  }else if(page===1){
  drawFleet()
  $('agents').innerHTML=data.filter(n=>[n.name,n.country,n.category].join(' ').toLowerCase().includes($('findAgent').value.toLowerCase())).map(n=>'<tr><td dir="ltr">'+n.name+'<small>'+[n.country,n.category,n.os,n.version,n.version&&n.version!==meta.version?'⚠':''].filter(Boolean).join(' · ')+'</small></td><td>'+tag(n)+'</td><td>'+(n.age==null?'—':fa(n.age)+' ثانیه')+'</td><td dir="ltr">'+(online(n)?n.down.toFixed(2)+' / '+n.up.toFixed(2)+' Mbps':'—')+'</td><td dir="ltr">'+gb(n.total||0)+' GB</td><td>'+(n.archive==null?'نامشخص':n.archive?'موفق':'ناموفق')+'</td><td><button data-history="'+n.name+'">Health JSON</button><button data-edit="'+n.name+'">ویرایش</button><button data-rotate="'+n.name+'">تعویض</button><button class="red" data-revoke="'+n.name+'">لغو توکن</button></td></tr>').join('')||'<tr><td colspan="7">'+empty+'</td></tr>'
+  for(const button of $('agents').querySelectorAll('button'))button.hidden=demo||(!button.dataset.history&&meta.role!=='Administrator')
  }else if(page===2)bench()
  else if(page===3)logRows('logs',filtered())
  else{
  put('botState',meta.bot?'تنظیم شده':'نیازمند تنظیم سرور');put('toggleBot',meta.alerts?'خاموش کردن اعلان':'فعال کردن اعلان')
- $('toggleBot').disabled=!meta.bot&&!meta.alerts;$('botTest').disabled=!meta.bot;$('release').disabled=!meta.repo
+ $('toggleBot').hidden=demo||(!meta.bot&&!meta.alerts)||meta.role!=='Administrator';$('botTest').hidden=demo||!meta.bot||meta.role!=='Administrator';$('release').hidden=demo||!meta.repo||meta.role!=='Administrator'
  }
 }
 
@@ -428,10 +438,12 @@ $('retain').onclick=async()=>{if(confirm('Delete older history?'))try{await api(
 function extras(){
  const admin=meta.role==='Administrator'
  put('role',meta.role||'FluxPack')
- $('self').disabled=$('retain').disabled=!admin
+ $('self').hidden=$('retain').hidden=$('days').hidden=demo||!admin
  if(meta.days&&!$('days').value)$('days').value=meta.days
- $('new').disabled=!demo&&!admin
- $('import').disabled=meta.role==='Viewer'
+ $('new').hidden=page>1||demo||!admin
+ $('days').parentElement.hidden=demo||!admin
+ $('interval').parentElement.hidden=demo
+ $('import').hidden=meta.role==='Viewer'||!data.length
  const n=data.find(r=>r.name===$('focusNode').value)
  const pct=k=>n?.[k]==null?'—':n[k].toFixed(1)+'%'
  const amount=k=>n?.[k]==null?'—':gb(n[k])+' GB'
@@ -471,6 +483,11 @@ function bytes(n){
 function stat(label,value,note=''){
  return '<div><small>'+label+'</small><b dir="ltr">'+value+'</b><small>'+note+'</small></div>'
 }
+function availableModes(n,p){
+ const ports=s=>JSON.stringify((s.ports||[{port:s.port,protocol:'tcp'}]).map(m=>[m.port,m.protocol]).sort())
+ if(!n.link||!online(n)||p&&(!p.link||!online(p)||p.link.side===n.link.side||ports(n.link)!==ports(p.link)))return []
+ return methods.filter(k=>k!=='Paqet'&&n.link.allowed.includes(k)&&(!p||p.link.allowed.includes(k)))
+}
 function drawFleet(){
  const list=data.filter(n=>[n.name,n.country,n.category].join(' ').toLowerCase().includes($('findAgent').value.toLowerCase())&&
  ({up:online(n),down:!online(n),link:!!n.link,'':true})[$('fleetFilter').value])
@@ -488,6 +505,10 @@ function drawFleet(){
  put('curName',n.name)
  $('curState').innerHTML=tag(n)
  put('curSystem',[n.os,n.version,n.device,n.at?new Date(n.at).toLocaleString():null].filter(Boolean).join(' · '))
+ const canTest=ready&&s?.side==='entry'&&s.state==='ready'&&n.desired===s.mode
+ const showTest=canTest||!!s?.measurement||!!n.schedule
+ $('fleetTabs').children[2].hidden=!showTest
+ if(!showTest&&fleetTab===2)fleetTab=0
  Array.from($('fleetTabs').children).forEach((el,i)=>el.classList.toggle('picked',i===fleetTab))
  const status={off:tr('خاموش','Off'),ready:tr('آماده','Listening'),failed:tr('خطای اجرا','Failed'),external:tr('سرویس خارجی','External service')}
  put('linkState',!s?tr('فقط پایش','Monitor only'):!ready?tr('نامشخص','Unknown'):status[s.state])
@@ -495,30 +516,37 @@ function drawFleet(){
  put('actual',s?[s.side,s.mode||'—',s.state==='external'?'External process':s.localPort+' ↔ '+s.port,tr('درخواست','Requested')+' '+(n.desired||'OFF')].join(' · '):tr('برای فعال‌سازی، پروفایل محلی FLUX_LINK را روی ایجنت تنظیم کنید.','Set FLUX_LINK on this agent to enable transport.'))
  put('linkNote',s?tr('روش یکسان را روی هر دو سمت انتخاب کنید. تغییر روش اتصال‌های جاری را می‌بندد. وضعیت پس از گزارش بعدی تازه می‌شود.','Select the same method on both ends. Changes close existing connections. Wait for the next report.'):'')
  const peer=$('partner')
- const peers=data.filter(p=>p.link&&s&&p.link.side!==s.side).map(p=>p.name)
+ const peers=data.filter(p=>availableModes(n,p).length).map(p=>p.name)
  const source=JSON.stringify([n.name,peers])
  if(peer.dataset.source!==source){
+  const previous=peer.dataset.agent===n.name?peer.value:''
+  peer.dataset.agent=n.name
   peer.dataset.source=source
   peer.replaceChildren(new Option(tr('فقط همین ایجنت','Single agent'),''),...peers.map(p=>new Option(p,p)))
+  if(peers.includes(previous))peer.value=previous
+  else if(previous)peer.selectedIndex=-1
  }
- peer.disabled=!admin
+ peer.onchange=drawFleet
+ peer.hidden=!admin||(!peers.length&&peer.selectedIndex>=0)
  $('mapping').innerHTML=!s||s.state==='external'?'':'<tr><th>Local</th><th>Link</th><th>Protocol</th></tr>'+(s.ports||[{port:s.port,localPort:s.localPort,protocol:'tcp'}]).map(p=>'<tr><td>'+p.localPort+'</td><td>'+p.port+'</td><td>'+p.protocol.toUpperCase()+'</td></tr>').join('')
- $('probePlan').hidden=fleetTab!==2||s?.side!=='entry'
+ $('probePlan').hidden=fleetTab!==2||s?.side!=='entry'||!admin
  $('every').disabled=$('planSave').disabled=!admin
  const planKey=JSON.stringify([n.name,n.schedule?.minutes])
  if($('every').dataset.key!==planKey){$('every').dataset.key=planKey;$('every').value=String(n.schedule?.minutes||0)}
  put('nextTest',n.schedule?tr('موعد بعدی ','Next due ')+new Date(n.schedule.due).toLocaleString():'')
- const select=$('linkMode'),id=JSON.stringify([n.name,s?.allowed])
+ const other=data.find(p=>p.name===peer.value)
+ const options=peer.selectedIndex<0?[]:availableModes(n,other)
+ const select=$('linkMode'),id=JSON.stringify([n.name,peer.value,options,n.desired])
  if(select.dataset.source!==id){
-  select.replaceChildren(...methods.map(k=>{
-   const option=new Option(k+(['Paqet','Backhaul'].includes(k)?' · external':''),k)
-   option.disabled=!s?.allowed.includes(k)
-   return option
-  }))
-  select.dataset.source=id;select.value=n.desired||s?.allowed[0]||''
+  select.replaceChildren(...options.map(k=>new Option(k==='Backhaul'?k+tr(' · خارجی',' · external'):k,k)))
+  select.dataset.source=id
+  select.value=options.includes(n.desired)?n.desired:options[0]||''
  }
- select.disabled=$('activate').disabled=!admin||!ready||!s?.allowed.length
- $('deactivate').disabled=!admin||(!n.desired&&!s?.mode)
+ select.hidden=$('activate').hidden=!admin||!options.length
+ $('deactivate').hidden=!admin||!(n.desired||s?.mode||other?.desired||other?.link?.mode)
+ $('controls').hidden=!admin||!s||select.hidden&&$('deactivate').hidden&&peer.hidden
+ if(s&&!options.length)put('linkNote',tr('روش آماده‌ای در دسترس نیست. وضعیت ایجنت و انتخاب سمت مقابل را بررسی کنید.','No eligible transport. Check agent availability and peer selection.'))
+ else if(s?.state==='external')put('linkNote',tr('پردازه فعال است. عبور داده هنوز تأیید نشده است.','Process running. Traffic has not been verified.'))
  const body=$('fleetBody')
  const value=k=>ready&&n[k]!=null?num(n[k])+'%':'—'
  const internal=s?.state==='ready'&&ready
@@ -531,6 +559,7 @@ function drawFleet(){
  }else if(fleetTab===2){
   const m=s?.measurement,rate=m?.download,fill=rate==null?0:100*rate/(100+rate)
   body.innerHTML='<svg class="meter" viewBox="0 0 300 180"><path d="M37 154A120 120 0 1 1 263 154" fill="none" stroke="var(--track)" stroke-width="14" stroke-linecap="round" pathLength="100"/><path d="M37 154A120 120 0 1 1 263 154" fill="none" pathLength="100" stroke-width="14" stroke="var(--g)" stroke-dasharray="'+fill+' 100"/><text x="150" y="106" text-anchor="middle" fill="var(--ink)" font-size="32">'+num(rate)+'</text><text x="150" y="137" text-anchor="middle" fill="var(--dim)">Mbps ↓</text></svg><div class="fstats">'+stat('↑ Mbps',num(m?.upload))+stat('RTT · ms',num(m?.ping))+'</div><button id="speed" class="confirm">'+(s?.busy?tr('در حال اجرا','Running'):tr('شروع تست','Run test'))+'</button><p id="probeHint"></p>'
+  $('speed').hidden=!admin||!canTest
   $('speed').disabled=!admin||!internal||s.side!=='entry'||s.busy||n.desired!==s.mode
   $('speed').onclick=()=>requestLink('/probe')
   put('probeHint',[m?.at?new Date(m.at).toLocaleString():'',m?.failed?tr('ناموفق','Failed'):'',tr('فقط سمت ورودی · ۲۵۶ کیبی‌بایت در هر جهت بین دو ایجنت، بدون سرویس مقصد','Entry only · 256 KiB per direction between agents, excluding target service')].filter(Boolean).join(' · '))
@@ -538,7 +567,7 @@ function drawFleet(){
 }
 async function drawHistory(n){
  const seq=++plotGeneration
- if(demo)return put('fleetChart','—')
+ if(demo){$('span').parentElement.hidden=true;return put('fleetChart',tr('تاریخچه در پیش‌نمایش موجود نیست','History unavailable in preview'))}
  try{
   const {points,width,start}=await api('/traffic/'+n.name+'/'+range)
   if(seq!==plotGeneration||n.name!==selected||!$('fleetChart'))return

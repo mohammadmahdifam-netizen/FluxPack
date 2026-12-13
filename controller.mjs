@@ -18,6 +18,7 @@ export async function fromFile(path){
  const system=(action,mode)=>local.has(mode)?local.get(mode)(action):manage(action,mode)
  const supported=[]
  for(const k of allowed){
+  if(k==='Paqet')continue // Pending end-to-end verification
   try{
    if(k==='QUIC')await loadQuic()
    if(k==='KCP')await WebAssembly.compile(read(new URL(import.meta.resolve('kcp-wasm/kcp.wasm'))))

@@ -236,6 +236,7 @@ export function createPanel(dir,credentials,now=Date.now){
     if(rows.some(r=>!r))return send(404,{})
     const readings=rows.map(r=>JSON.parse(r.sample))
     if(data.mode!==null){
+     if(data.mode==='Paqet')return send(409,{})
      if(readings.some(p=>!p?.link?.allowed.includes(data.mode)||now()-p.at>=20000))return send(409,{})
      if(readings.length===2){
       const [a,b]=readings.map(p=>p.link)

@@ -2,7 +2,11 @@
 
 Development pre-release only. The protected codec remains 1.0.0. The draft panel requires Node.js 24+ with SQLite. Use fresh private state or an offline copy for migration.
 
-## New in dev.3
+## New in dev.4
+
+Linux ARM64 QUIC tests now run with the pinned native binding. [CI](https://github.com/mohammadmahdifam-netizen/FluxPack/actions/runs/49122288178) exercised Backhaul 0.7.2 on Ubuntu 24.04 x64 and ARM64 with two supervised processes on loopback. Paqet alpha.21 passed version checks only and is excluded from activation. The picker filters by agent availability and matching peer ports and protocols.
+
+## Earlier dev.3 results
 
 Fixed TCP and UDP mappings, rollback of partially opened local groups, paired desired-state writes, scheduled throughput checks and JSON history. Local tests cover UDP boundaries on all seven built-in methods, dual-port forwarding, an occupied port and a simulated scheduling clock. The independent external applications are not shipped. The two sides can apply a requested change at different times.
 
@@ -26,4 +30,4 @@ CORE-FA.md was 5945 bytes. Fast produced 2546 bytes, balanced 2359 and dense 222
 - Full English localization, configurable time zones, per-agent installation guidance, detailed local error telemetry, service health beyond Core, full log browsing and rotation, warning explanations, dashboards for long-term performance and complete session controls.
 - Client certificates for the management API, two-factor login, interactive password changes, managed secret storage, release notification and changelog UI. Telegram delivery and GitHub lookup require live validation.
 - Signed release chain, verified downloads, unattended rollback, CI publication, project license decision, long-running memory and load tests, failure injection and production security review.
-- Backhaul and Paqet are external service adapters only. Systemd was mocked. Neither external binary was installed or tested. Linux ARM64 lacks the selected QUIC binding. Weekly and monthly statistics require sufficient retained history. Rolling credentials resets the recent chart and current cumulative sample. Older daily aggregates remain.
+- Two-host acceptance and Paqet traffic remain unverified. Weekly and monthly statistics require sufficient retained history. Rolling credentials resets the recent chart and current cumulative sample. Older daily aggregates remain.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-dev.4 · pre-release
+
+- Linux ARM64 QUIC, verified Backhaul installation and process control, compatible peer selection and role-aware controls. Paqet is gated pending traffic tests.
+
 ## 1.0.0-dev.3 · pre-release
 
 - Up to eight fixed TCP and UDP mappings per agent profile with partial startup cleanup.

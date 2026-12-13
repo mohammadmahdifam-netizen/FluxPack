@@ -211,3 +211,19 @@ test('separate installs, update, rollback and non-destructive uninstall',async t
  await deploy('agent','uninstall',base)
  assert(existsSync(base+'/agent.disabled/agent.mjs'))
 })
+
+test('panel only offers verified common modes on compatible online peers',()=>{
+ const html=read(new URL('./index.html',import.meta.url),'utf8')
+ const script=html.match(/<script>([\s\S]*?)<\/script>/)[1]
+ new Function(script)
+ const modes=new Function('methods','online',script.slice(script.indexOf('function availableModes('),script.indexOf('function drawFleet('))+';return availableModes')(['TCP','Backhaul','Paqet'],n=>n.age<20)
+ const a={age:1,link:{allowed:['TCP','Backhaul','Paqet'],port:443,side:'entry'}}
+ const b={age:2,link:{allowed:['Backhaul','Paqet'],port:443,side:'service'}}
+ assert.deepEqual(modes(a),['TCP','Backhaul'])
+ assert.deepEqual(modes(a,b),['Backhaul'])
+ assert.deepEqual(modes(a,a),[])
+ assert.deepEqual(modes(a,{...b,age:20}),[])
+ b.link.port=444
+ assert.deepEqual(modes(a,b),[])
+ assert.deepEqual(modes({age:1}),[])
+})

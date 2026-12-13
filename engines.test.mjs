@@ -10,6 +10,7 @@ import {execFileSync} from 'node:child_process'
 import {setTimeout as delay} from 'node:timers/promises'
 import {installEngine,binaryPath} from './engines.mjs'
 import {fromFile} from './controller.mjs'
+const integration=process.env.FLUX_ENGINE_TEST==='1'?test:test.skip
 const host='127.0.0.1'
 async function unused(){
  const s=createServer().listen(0,host)
@@ -18,7 +19,7 @@ async function unused(){
  await new Promise(r=>s.close(r))
  return p
 }
-test('Backhaul release: private profiles, two managed processes, binary round trip and stop',async t=>{
+integration('Backhaul release: private profiles, two managed processes, binary round trip and stop',async t=>{
  installEngine('Backhaul')
  const folder=mkdtempSync(join(tmpdir(),'fp-bh-'))
  let a,b
@@ -59,7 +60,7 @@ test('Backhaul release: private profiles, two managed processes, binary round tr
  assert.equal(a.info().state,'off')
  assert.equal(b.info().state,'off')
 })
-test('Paqet release: pinned digest, architecture and version command only',()=>{
+integration('Paqet release: pinned digest, architecture and version command only',()=>{
  installEngine('Paqet')
  const out=execFileSync(binaryPath('Paqet'),['version'],{timeout:10000,encoding:'utf8'})
  assert.match(out,/paqet|alpha|1\.0/i)
