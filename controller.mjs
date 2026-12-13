@@ -1,3 +1,4 @@
+import {localEngine} from './engines.mjs'
 import {loadQuic} from './datagrams.mjs'
 import {launch} from './carriers.mjs'
 import {internal,external,validLink} from './policy.mjs'
@@ -12,17 +13,22 @@ async function manage(action,mode){
 export async function fromFile(path){
  const profile=JSON.parse(read(path,'utf8'))
  const {key,cert,ca,side,port,host,localPort,allowed}=profile
- const credentials={key:read(key),cert:read(cert),ca:read(ca)}
+ const credentials=allowed.some(k=>internal.includes(k))?{key:read(key),cert:read(cert),ca:read(ca)}:null
+ const local=new Map()
+ const system=(action,mode)=>local.has(mode)?local.get(mode)(action):manage(action,mode)
  const supported=[]
  for(const k of allowed){
   try{
    if(k==='QUIC')await loadQuic()
    if(k==='KCP')await WebAssembly.compile(read(new URL(import.meta.resolve('kcp-wasm/kcp.wasm'))))
-   if(external.includes(k))await manage('cat',k)
+   if(external.includes(k)){
+    if(profile.engines&&Object.hasOwn(profile.engines,k))local.set(k,localEngine(k,profile.engines[k]))
+    await system('cat',k)
+   }
    supported.push(k)
   }catch{console.error('Unavailable carrier',internal.includes(k)||external.includes(k)?k:'invalid')}
  }
- return controller({credentials,host,side,port,localPort,allowed:supported,protocol:profile.protocol,ports:profile.ports})
+ return controller({credentials,host,side,port,localPort,allowed:supported,protocol:profile.protocol,ports:profile.ports},system)
 }
 export function controller(profile,system=manage,lease=30000){
  const {side,port,localPort,allowed}=profile

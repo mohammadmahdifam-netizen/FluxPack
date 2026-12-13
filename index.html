@@ -492,7 +492,7 @@ function drawFleet(){
  const status={off:tr('خاموش','Off'),ready:tr('آماده','Listening'),failed:tr('خطای اجرا','Failed'),external:tr('سرویس خارجی','External service')}
  put('linkState',!s?tr('فقط پایش','Monitor only'):!ready?tr('نامشخص','Unknown'):status[s.state])
  $('controls').hidden=!s
- put('actual',s?[s.side,s.mode||'—',s.state==='external'?'systemd':s.localPort+' ↔ '+s.port,tr('درخواست','Requested')+' '+(n.desired||'OFF')].join(' · '):tr('برای فعال‌سازی، پروفایل محلی FLUX_LINK را روی ایجنت تنظیم کنید.','Set FLUX_LINK on this agent to enable transport.'))
+ put('actual',s?[s.side,s.mode||'—',s.state==='external'?'External process':s.localPort+' ↔ '+s.port,tr('درخواست','Requested')+' '+(n.desired||'OFF')].join(' · '):tr('برای فعال‌سازی، پروفایل محلی FLUX_LINK را روی ایجنت تنظیم کنید.','Set FLUX_LINK on this agent to enable transport.'))
  put('linkNote',s?tr('روش یکسان را روی هر دو سمت انتخاب کنید. تغییر روش اتصال‌های جاری را می‌بندد. وضعیت پس از گزارش بعدی تازه می‌شود.','Select the same method on both ends. Changes close existing connections. Wait for the next report.'):'')
  const peer=$('partner')
  const peers=data.filter(p=>p.link&&s&&p.link.side!==s.side).map(p=>p.name)

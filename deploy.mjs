@@ -7,7 +7,7 @@ import {snapshot} from './backup.mjs'
 import './check-core.mjs'
 const files={
  panel:'policy.mjs server.mjs index.html FONT-LICENSE.txt store.mjs fluxpack.mjs check-core.mjs operations.mjs backup.mjs integrations.mjs bench.mjs',
- agent:'local-udp.mjs agent.mjs fluxpack.mjs carriers.mjs datagrams.mjs controller.mjs policy.mjs package.json package-lock.json',archive:'fluxpack.mjs'
+ agent:'engines.mjs local-udp.mjs agent.mjs fluxpack.mjs carriers.mjs datagrams.mjs controller.mjs policy.mjs package.json package-lock.json',archive:'fluxpack.mjs'
 }
 const root=fileURLToPath(new URL('.',import.meta.url))
 export async function deploy(role,action='install',base=join(homedir(),'.local/share/fluxpack')){
