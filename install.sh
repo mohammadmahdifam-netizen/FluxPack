@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd -- "$(dirname -- "$0")"
-printf '\033[38;5;85m\n  ◈  F L U X P A C K   |   1.0.0-dev.3\n  ──────────────────────────────────────\033[0m\n'
+printf '\033[38;5;85m\n  ◈  F L U X P A C K   |   1.0.0-dev.4\n  ──────────────────────────────────────\033[0m\n'
 role=${1:-}
 if [[ -z "$role" ]]; then
   printf '  1   Central dashboard\n  2   Headless metrics agent\n  3   Local archive utility\n\n'

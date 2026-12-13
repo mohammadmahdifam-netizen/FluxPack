@@ -4,9 +4,16 @@ import {once} from 'node:events'
 import {createHmac,randomBytes,randomFillSync,timingSafeEqual} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 
+export async function loadQuic(){
+ const pkg=process.platform==='linux'&&process.arch==='arm64'
+   ?await import('@infisical/quic'):await import('@matrixai/quic')
+ const api=pkg.default??pkg
+ if(!api.QUICClient||!api.QUICServer||!api.events)throw Error('Missing native QUIC binding')
+ return api
+}
 export async function datagrams(o){
  if(o.mode==='KCP')return kcp(o)
- const {QUICClient,QUICServer,events}=await import('@matrixai/quic')
+ const {QUICClient,QUICServer,events}=await loadQuic()
  const {host,port,credentials,service,deliver}=o
  const config={...credentials,verifyPeer:true,applicationProtos:['fluxpack/1'],maxIdleTimeout:30000}
  const sign=async(k,d)=>Uint8Array.from(createHmac('sha256',Buffer.from(k)).update(Buffer.from(d)).digest()).buffer

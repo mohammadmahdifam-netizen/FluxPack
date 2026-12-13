@@ -39,7 +39,6 @@ async function roundtrip(port){
  }finally{s.destroy()}
 }
 for(const mode of modes)test(mode+' two concurrent binary streams',async t=>{
- if(mode==='QUIC'&&process.arch==='arm64')return t.skip('No Linux ARM64 binding in the pinned QUIC package')
  const echo=await listen(s=>{s.on('error',()=>{});s.pipe(s)})
  let entry,service
  t.after(async()=>{await entry?.stop();await service?.stop();echo.close()})
@@ -145,7 +144,6 @@ test('untrusted entry certificate cannot reach service',async t=>{
 
 import dgram from 'node:dgram'
 for(const mode of modes)test(mode+' fixed UDP mapping and message boundaries',async t=>{
- if(mode==='QUIC'&&process.arch==='arm64')return t.skip('No ARM64 binding')
  const echo=dgram.createSocket('udp4'),client=dgram.createSocket('udp4')
  await once(echo.bind(0,host),'listening')
  echo.on('message',(msg,r)=>echo.send(msg,r.port,r.address))

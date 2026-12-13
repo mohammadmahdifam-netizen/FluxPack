@@ -3,7 +3,7 @@ import {readFileSync,existsSync} from 'node:fs'
 import {join} from 'node:path'
 import {randomBytes,createHash} from 'node:crypto'
 import {validate} from './bench.mjs'
-export const version='1.0.0-dev.3'
+export const version='1.0.0-dev.4'
 export const hash=s=>createHash('sha256').update(s).digest('hex')
 export const token=()=>randomBytes(32).toString('base64url')
 export const valid=s=>typeof s==='string' && /^[A-Za-z0-9._-]{1,48}$/.test(s)

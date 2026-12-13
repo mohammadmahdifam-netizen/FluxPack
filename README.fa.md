@@ -1,4 +1,4 @@
-# FluxPack · نسخهٔ توسعه 1.0.0-dev.3
+# FluxPack · نسخهٔ توسعه 1.0.0-dev.4
 
 [فعال‌سازی انتقال و تست سرعت](TRANSPORT-FA.md) · [نصب و نگهداری](INSTALL.md) · [هستهٔ فایل](CORE-FA.md) · [محک](METHODS.md) · [محدودیت‌ها](RELEASE-NOTES.md)
 

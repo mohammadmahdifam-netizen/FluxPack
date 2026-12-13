@@ -23,7 +23,7 @@ export function resources(){
  const [i,t]=cpuTime(),[pi,pt]=previous
  previous=[i,t]
  const {blocks,bfree}=statfsSync('/')
- return {cpu:t>pt?Math.max(0,Math.min(100,100*(1-(i-pi)/(t-pt)))):null,ram:100*(1-os.freemem()/os.totalmem()),disk:blocks?100*(1-bfree/blocks):null,os:os.platform()+'-'+os.arch(),uptime:Math.floor(os.uptime()),version:'1.0.0-dev.3'}
+ return {cpu:t>pt?Math.max(0,Math.min(100,100*(1-(i-pi)/(t-pt)))):null,ram:100*(1-os.freemem()/os.totalmem()),disk:blocks?100*(1-bfree/blocks):null,os:os.platform()+'-'+os.arch(),uptime:Math.floor(os.uptime()),version:'1.0.0-dev.4'}
 }
 import {selfTest as testCore} from './fluxpack.mjs'
 export function selfTest(){

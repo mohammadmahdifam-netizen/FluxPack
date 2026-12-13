@@ -1,3 +1,4 @@
+import {loadQuic} from './datagrams.mjs'
 import {launch} from './carriers.mjs'
 import {internal,external,validLink} from './policy.mjs'
 import {readFileSync as read} from 'node:fs'
@@ -15,7 +16,7 @@ export async function fromFile(path){
  const supported=[]
  for(const k of allowed){
   try{
-   if(k==='QUIC')await import('@matrixai/quic')
+   if(k==='QUIC')await loadQuic()
    if(k==='KCP')await WebAssembly.compile(read(new URL(import.meta.resolve('kcp-wasm/kcp.wasm'))))
    if(external.includes(k))await manage('cat',k)
    supported.push(k)

@@ -1,4 +1,4 @@
-# 1.0.0-dev.3 · private evaluation
+# 1.0.0-dev.4 · private evaluation
 
 Development pre-release only. The protected codec remains 1.0.0. The draft panel requires Node.js 24+ with SQLite. Use fresh private state or an offline copy for migration.
 

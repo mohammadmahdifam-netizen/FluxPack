@@ -1,4 +1,4 @@
-# FluxPack · 1.0.0-dev.3
+# FluxPack · 1.0.0-dev.4
 
 Development build for private evaluation. Core 1.0.0 is frozen. The panel and agent are pre-release. [فارسی](README.fa.md) · [Install](INSTALL.md) · [Architecture](ARCHITECTURE.md) · [Security](SECURITY.md) · [Troubleshooting](TROUBLESHOOTING.md) · [Status](RELEASE-NOTES.md)
 
