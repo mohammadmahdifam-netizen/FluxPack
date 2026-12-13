@@ -27,3 +27,28 @@ jobs:
           export HOME="$(mktemp -d)"
           npm ci --ignore-scripts --no-fund --no-audit
           FLUX_ENGINE_TEST=1 node --test --test-timeout=240000 engines.test.mjs
+
+  quick-panel:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install, repeat, restart and verify HTTPS on a real systemd host
+        run: |
+          set -euo pipefail
+          bash -n quick-panel.sh
+          cat quick-panel.sh | sudo bash
+          sudo cp /var/lib/fluxpack-console/owner.token /root/first-token
+          first=$(systemctl show -p MainPID --value fluxpack-console)
+          sudo bash quick-panel.sh
+          test "$first" = "$(systemctl show -p MainPID --value fluxpack-console)"
+          sudo systemctl restart fluxpack-console
+          sudo bash quick-panel.sh
+          sudo cmp /root/first-token /var/lib/fluxpack-console/owner.token
+          systemctl is-enabled fluxpack-console
+          test "$(curl -sS --cacert /opt/fluxpack-console/cert.pem -o /dev/null -w '%{http_code}' https://127.0.0.1:8443/)" = 401
+          test "$(ps -o uid= -p "$(systemctl show -p MainPID --value fluxpack-console)")" -gt 0
+          node check-core.mjs
