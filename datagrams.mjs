@@ -5,8 +5,7 @@ import {createHmac,randomBytes,randomFillSync,timingSafeEqual} from 'node:crypto
 import {readFileSync} from 'node:fs'
 
 export async function loadQuic(){
- const pkg=process.platform==='linux'&&process.arch==='arm64'
-   ?await import('@infisical/quic'):await import('@matrixai/quic')
+ const pkg=await import('@matrixai/quic')
  const api=pkg.default??pkg
  if(!api.QUICClient||!api.QUICServer||!api.events)throw Error('Missing native QUIC binding')
  return api

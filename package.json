@@ -7,8 +7,8 @@
     "ws": "8.23.2"
   },
   "optionalDependencies": {
-    "@infisical/quic": "1.0.8",
     "@matrixai/quic": "2.0.9",
-    "kcp-wasm": "0.0.1"
+    "kcp-wasm": "0.0.1",
+    "@matrixai/quic-linux-arm64": "npm:@infisical/quic-linux-arm64@1.0.8"
   }
 }
