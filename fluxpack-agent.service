@@ -1,0 +1,15 @@
+[Unit]
+Description=FluxPack metrics
+After=network-online.target
+[Service]
+WorkingDirectory=%h/.local/share/fluxpack/agent
+EnvironmentFile=%h/.config/fluxpack/agent.env
+ExecStart=/usr/bin/node agent.mjs ${PANEL} ${DEVICE} ${TOKEN_FILE}
+Restart=on-failure
+RestartPreventExitStatus=3
+RestartSec=10
+UMask=0077
+MemoryMax=192M
+NoNewPrivileges=yes
+[Install]
+WantedBy=default.target

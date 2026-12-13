@@ -1,0 +1,15 @@
+state/
+*.key
+*.token
+*.pem
+state-test-*/
+
+*.db*
+*.pending
+*.crt
+.env*
+*.bak
+
+node_modules/
+link.json
+*.env

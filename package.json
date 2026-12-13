@@ -1,0 +1,13 @@
+{
+  "name": "fluxpack-agent",
+  "private": true,
+  "version": "1.0.0-dev.3",
+  "type": "module",
+  "dependencies": {
+    "ws": "8.23.2"
+  },
+  "optionalDependencies": {
+    "@matrixai/quic": "2.0.9",
+    "kcp-wasm": "0.0.1"
+  }
+}

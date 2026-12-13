@@ -1,0 +1,8 @@
+[Unit]
+Description=FluxPack private database snapshot
+[Service]
+Type=oneshot
+WorkingDirectory=%h/.local/share/fluxpack/panel
+EnvironmentFile=%h/.config/fluxpack/panel.env
+UMask=0077
+ExecStart=/usr/bin/node backup.mjs scheduled ${FLUX_STATE} %h/.local/share/fluxpack

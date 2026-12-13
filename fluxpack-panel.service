@@ -1,0 +1,14 @@
+[Unit]
+Description=FluxPack monitoring panel
+After=network-online.target
+[Service]
+WorkingDirectory=%h/.local/share/fluxpack/panel
+EnvironmentFile=%h/.config/fluxpack/panel.env
+ExecStart=/usr/bin/node server.mjs ${CERT} ${KEY} ${FLUX_STATE}
+UMask=0077
+NoNewPrivileges=yes
+MemoryMax=512M
+Restart=on-failure
+RestartSec=10
+[Install]
+WantedBy=default.target

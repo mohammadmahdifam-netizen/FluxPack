@@ -1,0 +1,20 @@
+[
+  {
+    "method": "TCP",
+    "ok": true,
+    "ping": 50,
+    "upload": 20,
+    "loss": 0
+  },
+  {
+    "method": "WSS",
+    "ok": true,
+    "ping": 80,
+    "upload": 35,
+    "loss": 0.5
+  },
+  {
+    "method": "QUIC",
+    "ok": false
+  }
+,{"method":"FluxSplit","ok":false}]

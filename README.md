@@ -1,2 +1,13 @@
-# FluxPack
-Central monitoring, paired service transport and lossless file compression for self-managed infrastructure.
+# FluxPack · 1.0.0-dev.3
+
+Development build for private evaluation. Core 1.0.0 is frozen. The panel and agent are pre-release. [فارسی](README.fa.md) · [Install](INSTALL.md) · [Architecture](ARCHITECTURE.md) · [Security](SECURITY.md) · [Troubleshooting](TROUBLESHOOTING.md) · [Status](RELEASE-NOTES.md)
+
+One HTTPS management console collects Linux interface counters and host health. SQLite persists samples, reports and events. Run the file codec locally. Optional paired agents carry up to eight fixed local TCP or UDP services over seven transports. [Transport setup in Persian](TRANSPORT-FA.md). Directly opening index.html shows a synthetic preview only. Never import bench-example.json as real data.
+
+Use Node.js 24+ with node:sqlite. The agent needs npm and registry access during installation. Linux tests require Bash and OpenSSL.
+
+    node check-core.mjs
+    node --test core.test.mjs
+    bash check.sh
+
+[Core guide](CORE-FA.md) covers FLX1 reading and FLX2 writing. [Methods](METHODS.md) describes the report format, scoring, references and licenses. The 0.4 README and handoff describe the historical baseline only.
