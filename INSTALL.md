@@ -1,6 +1,6 @@
 # Private evaluation on Linux
 
-Target Ubuntu 22.04 and 24.04, amd64 and arm64. These environments have not yet been verified. See [transport profiles](TRANSPORT-FA.md) for paired deployment. Agent installation requires npm and registry access. Use an unprivileged account, Node.js 24+ and a trusted TLS certificate. From the directory containing the ZIP and SHA256SUMS run `sha256sum -c SHA256SUMS`. Extract into a fresh directory, enter it and run `bash check.sh` with OpenSSL installed. Keep the source directory for maintenance. No root privileges required.
+Target Ubuntu 22.04 and 24.04, amd64 and arm64. CI covers temporary installations on all four runner types. Real multi-host operation remains unverified. See [transport profiles](TRANSPORT-FA.md) for paired deployment. Agent installation requires npm and registry access. Use an unprivileged account, Node.js 24+ and a trusted TLS certificate. From the directory containing the ZIP and SHA256SUMS run `sha256sum -c SHA256SUMS-dev.3`. Extract into a fresh directory, enter it and run `bash check.sh` with OpenSSL installed. Keep the source directory for maintenance. No root privileges required.
 
 ## Central server
 

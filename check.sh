@@ -28,6 +28,16 @@ test -f "$tmp/home/.local/share/fluxpack/agent/fluxpack.mjs"
 HOME="$tmp/home" bash install.sh archive
 node "$tmp/home/.local/share/fluxpack/archive/fluxpack.mjs" selftest
 test ! -e "$tmp/home/.local/share/fluxpack/agent/index.html"
+if [[ "${FLUX_SMOKE:-0}" == 1 ]]; then
+  HOME="$tmp/home" NODE_EXTRA_CA_CERTS="$tmp/test.crt" node installed-smoke.mjs
+  HOME="$tmp/home" FLUX_STATE="$tmp/state" bash install.sh panel update
+  node backup.mjs verify "$tmp/home/.local/share/fluxpack"/before-update-*
+  node backup.mjs restore "$tmp/home/.local/share/fluxpack"/before-update-* "$tmp/restored"
+  cmp "$tmp/state/owner.token" "$tmp/restored/owner.token"
+  HOME="$tmp/home" bash install.sh panel rollback
+  HOME="$tmp/home" bash install.sh panel uninstall
+  test -f "$tmp/home/.local/share/fluxpack/panel.disabled/server.mjs"
+fi
 
 node check-core.mjs
 node --test core.test.mjs
