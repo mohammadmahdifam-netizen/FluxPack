@@ -17,7 +17,29 @@ async function listen(fn){
  await once(s,'listening')
  return s
 }
-async function available(){
+async function available(kind='TCP',exclude=0){
+ if(['QUIC','KCP','both'].includes(kind)){
+  // Windows can reserve different ephemeral ranges for UDP and TCP.
+  for(let i=0;i<32;i++){
+   const udp=dgram.createSocket('udp4')
+   let tcp
+   try{
+    await once(udp.bind(0,host),'listening')
+    const p=udp.address().port
+    if(p===exclude)continue
+    if(kind==='both'){
+     tcp=net.createServer().listen(p,host)
+     await once(tcp,'listening')
+    }
+    return p
+   }catch(e){if(!['EACCES','EADDRINUSE'].includes(e.code))throw e}
+   finally{
+    if(tcp?.listening)await new Promise(r=>tcp.close(r))
+    udp.close()
+   }
+  }
+  throw Error('Cannot reserve a compatible local test port')
+ }
  const s=await listen(),p=s.address().port
  await new Promise(r=>s.close(r))
  return p
@@ -42,7 +64,7 @@ for(const mode of modes)test(mode+' two concurrent binary streams',async t=>{
  const echo=await listen(s=>{s.on('error',()=>{});s.pipe(s)})
  let entry,service
  t.after(async()=>{await entry?.stop();await service?.stop();echo.close()})
- const port=await available()
+ const port=await available(mode)
  service=await launch({side:'service',host,port,localPort:echo.address().port,credentials:pair('service')},mode)
  const localPort=await available()
  entry=await launch({side:'entry',host,port,localPort,credentials:pair('entry')},mode)
@@ -147,7 +169,7 @@ for(const mode of modes)test(mode+' fixed UDP mapping and message boundaries',as
  const echo=dgram.createSocket('udp4'),client=dgram.createSocket('udp4')
  await once(echo.bind(0,host),'listening')
  echo.on('message',(msg,r)=>echo.send(msg,r.port,r.address))
- const port=await available(),localPort=await available()
+ const port=await available(mode),localPort=await available('both',port)
  let entry,service
  t.after(async()=>{client.close();echo.close();await entry?.stop();await service?.stop()})
  service=await launch({side:'service',host,port,localPort:echo.address().port,credentials:pair('service'),protocol:'both'},mode)
