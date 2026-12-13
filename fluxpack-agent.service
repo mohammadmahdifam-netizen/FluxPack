@@ -4,7 +4,7 @@ After=network-online.target
 [Service]
 WorkingDirectory=%h/.local/share/fluxpack/agent
 EnvironmentFile=%h/.config/fluxpack/agent.env
-ExecStart=/usr/bin/node agent.mjs ${PANEL} ${DEVICE} ${TOKEN_FILE}
+ExecStart=%h/.local/share/fluxpack/bin/agent-node agent.mjs ${PANEL} ${DEVICE} ${TOKEN_FILE}
 Restart=on-failure
 RestartPreventExitStatus=3
 RestartSec=10

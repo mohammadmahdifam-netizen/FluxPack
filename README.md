@@ -12,9 +12,9 @@ Use Node.js 24+ with node:sqlite. The agent needs npm and registry access during
 
 ## Initial installation on Ubuntu
 
-Run one command per role with Node 24+, npm and Git installed. These commands create a fresh checkout. For an existing installation use the update procedure in INSTALL.md. Deployment copies program files. HTTPS credentials, enrollment and the two local service profiles must be configured separately.
+Run one command per role with Git and curl or wget installed. On Ubuntu x64 and ARM64, install.sh automatically provisions a private, checksum-verified Node.js runtime if needed. No system Node.js changes are made. These commands create a fresh checkout. For an existing installation use the update procedure in INSTALL.md. Deployment copies program files. HTTPS credentials, enrollment and the two local service profiles must be configured separately.
 
-    git clone --depth 1 --branch v1.0.0-dev.4 https://github.com/mohammadmahdifam-netizen/FluxPack.git FluxPack-panel && bash FluxPack-panel/install.sh panel
-    git clone --depth 1 --branch v1.0.0-dev.4 https://github.com/mohammadmahdifam-netizen/FluxPack.git FluxPack-agent && bash FluxPack-agent/install.sh agent
+    git clone --depth 1 --branch main https://github.com/mohammadmahdifam-netizen/FluxPack.git FluxPack-panel && bash FluxPack-panel/install.sh panel
+    git clone --depth 1 --branch main https://github.com/mohammadmahdifam-netizen/FluxPack.git FluxPack-agent && bash FluxPack-agent/install.sh agent
 
 [Core guide](CORE-FA.md) covers FLX1 reading and FLX2 writing. [Methods](METHODS.md) describes the report format, scoring, references and licenses. The 0.4 README and handoff describe the historical baseline only.

@@ -17,6 +17,10 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: FLUX_SMOKE=1 bash check.sh
 
+      - name: Install with no system Node.js
+        if: matrix.node == 24 && startsWith(matrix.os, 'ubuntu-24.04')
+        run: bash bootstrap.test.sh
+
       - name: Check pinned upstream engines in an isolated home
         if: matrix.node == 26 && startsWith(matrix.os, 'ubuntu-24.04')
         run: |

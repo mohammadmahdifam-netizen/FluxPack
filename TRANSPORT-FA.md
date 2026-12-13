@@ -42,7 +42,7 @@
 پس از ثبت اولیه، روی هر دو ایجنت با مسیرهای واقعی اجرا کنید. در systemd مقدار FLUX_LINK را به agent.env اضافه کنید.
 
     export FLUX_LINK="$HOME/.config/fluxpack/link.json"
-    node "$HOME/.local/share/fluxpack/agent/agent.mjs" https://panel.example.org:8443 eth0 "$HOME/.config/fluxpack/agent.token"
+    "$HOME/.local/share/fluxpack/bin/agent-node" "$HOME/.local/share/fluxpack/agent/agent.mjs" https://panel.example.org:8443 eth0 "$HOME/.config/fluxpack/agent.token"
 
 در صفحهٔ ایجنت‌ها با حساب مدیر ابتدا service و سپس entry را انتخاب کنید. روی هر دو روش یکسان را اعمال کنید. در گزارش بعدی وضعیت ثبت می‌شود. «آماده» فقط بیانگر راه‌اندازی محلی است. «درخواست» انتخاب ذخیره‌شده در پنل است. تست سرعت در سمت entry برقراری مسیر بین دو ایجنت را بررسی می‌کند. برای بررسی سرویس نهایی از برنامهٔ محلی خود به 127.0.0.1 و پورت ورودی متصل شوید. سلامت سرویس مقصد را جداگانه بررسی کنید.
 
@@ -66,7 +66,7 @@
 
 روی هر دو میزبان Linux با کاربر عادی ایجنت و ابزارهای curl و tar دستور زیر را پس از نصب ایجنت اجرا کنید.
 
-    node "$HOME/.local/share/fluxpack/agent/engines.mjs" Backhaul
+    "$HOME/.local/share/fluxpack/bin/agent-node" "$HOME/.local/share/fluxpack/agent/engines.mjs" Backhaul
 
 ایجنت بایگانی [انتشار رسمی](https://github.com/Musixal/Backhaul/releases/tag/v0.7.2) را با SHA-256 ثابت بررسی می‌کند. فایل TOML از پیش تنظیم‌شده و متعلق به همان کاربر را با سطح دسترسی ۶۰۰ نگه دارید. در فایل محلی FLUX_LINK علاوه بر side و port و localPort، دو فیلد زیر را قرار دهید و مسیر واقعی خود را جایگزین کنید.
 
