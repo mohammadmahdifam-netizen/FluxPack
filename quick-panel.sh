@@ -25,7 +25,7 @@ fluxpack_panel_install() (
   app=/opt/fluxpack-console
   state=/var/lib/fluxpack-console
   unit=/etc/systemd/system/fluxpack-console.service
-  rev=8767e28b03818c550d5ed93b5e954565c2242203
+  rev=fba764cf4a058817239f3995bf479b6e5a44a4c3
   tmp=$(mktemp -d)
   trap 'rm -rf -- "$tmp"' EXIT
   if ! command -v git >/dev/null || ! command -v openssl >/dev/null || ! command -v curl >/dev/null || [[ ! -s /etc/ssl/certs/ca-certificates.crt ]]; then
