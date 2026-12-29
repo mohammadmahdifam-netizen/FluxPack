@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-dev.5 · pre-release
+
+- Clarified the distinction between installing panel files and starting the HTTPS service; added explicit next steps and coverage.
+- Documented the Ubuntu systemd quick installer, manual loopback operation and certificate renewal.
+- Reworked Persian installation and transport guides, added a panel settings screenshot and a transport-flow diagram, and updated the dashboard version.
+
 ## 1.0.0-dev.4 · pre-release
 
 - Linux ARM64 QUIC, verified Backhaul installation and process control, compatible peer selection and role-aware controls. Paqet is gated pending traffic tests.

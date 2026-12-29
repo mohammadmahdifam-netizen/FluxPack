@@ -40,8 +40,17 @@ jobs:
         run: |
           set -euo pipefail
           bash -n quick-panel.sh
-          cat quick-panel.sh | sudo bash
+          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj '/CN=FluxPack Test CA' -addext 'basicConstraints=critical,CA:TRUE' -keyout "$RUNNER_TEMP/ca.key" -out "$RUNNER_TEMP/ca.crt" 2>/dev/null
+          openssl req -new -newkey rsa:2048 -nodes -subj '/CN=panel.example.test' -keyout "$RUNNER_TEMP/panel.key" -out "$RUNNER_TEMP/panel.csr" 2>/dev/null
+          printf 'basicConstraints=critical,CA:FALSE\nsubjectAltName=DNS:panel.example.test\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\n' > "$RUNNER_TEMP/panel.ext"
+          openssl x509 -req -in "$RUNNER_TEMP/panel.csr" -CA "$RUNNER_TEMP/ca.crt" -CAkey "$RUNNER_TEMP/ca.key" -CAcreateserial -days 2 -extfile "$RUNNER_TEMP/panel.ext" -out "$RUNNER_TEMP/panel.crt" 2>/dev/null
+          sudo install -m 644 "$RUNNER_TEMP/ca.crt" /usr/local/share/ca-certificates/fluxpack-test-ca.crt
+          sudo update-ca-certificates
+          install_log="$RUNNER_TEMP/fluxpack-install.log"
+          sudo env PANEL_DOMAIN=panel.example.test PANEL_CERT="$RUNNER_TEMP/panel.crt" PANEL_KEY="$RUNNER_TEMP/panel.key" bash quick-panel.sh | tee "$install_log"
+          grep -F 'https://panel.example.test:8443' "$install_log"
           sudo cp /var/lib/fluxpack-console/owner.token /root/first-token
+          ! grep -F "$(sudo cat /var/lib/fluxpack-console/owner.token)" "$install_log"
           first=$(systemctl show -p MainPID --value fluxpack-console)
           sudo bash quick-panel.sh
           test "$first" = "$(systemctl show -p MainPID --value fluxpack-console)"
@@ -49,6 +58,7 @@ jobs:
           sudo bash quick-panel.sh
           sudo cmp /root/first-token /var/lib/fluxpack-console/owner.token
           systemctl is-enabled fluxpack-console
-          test "$(curl -sS --cacert /opt/fluxpack-console/cert.pem -o /dev/null -w '%{http_code}' https://127.0.0.1:8443/)" = 401
+          test "$(curl -sS --resolve panel.example.test:8443:127.0.0.1 -o /dev/null -w '%{http_code}' https://panel.example.test:8443/)" = 401
+          test "$(cat /opt/fluxpack-console/hostname)" = panel.example.test
           test "$(ps -o uid= -p "$(systemctl show -p MainPID --value fluxpack-console)")" -gt 0
           node check-core.mjs

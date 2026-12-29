@@ -1,18 +1,42 @@
-# Private evaluation on Linux
+# FluxPack installer and operations
 
-Target Ubuntu 22.04 and 24.04, amd64 and arm64. CI covers temporary installations on all four runner types. Real multi-host operation remains unverified. See [transport profiles](TRANSPORT-FA.md) for paired deployment. Use an unprivileged account and a trusted TLS certificate. The installer uses a compatible Node.js 24+ or downloads [Node.js 24.24.0](https://nodejs.org/en/blog/release/v24.24.0) into ~/.local/share/fluxpack and checks the pinned SHA-256 before extraction. On Ubuntu this fallback needs curl or wget, trusted CA certificates, tar, gzip and sha256sum. The agent also requires npm registry access. Use a fresh main checkout for automatic setup. The original dev.4 ZIP predates this installer. Contributor tests with bash check.sh require Node.js 24+, npm and OpenSSL on PATH. Keep the source directory for maintenance. No root privileges required.
+Development pre-release for Ubuntu 22.04/24.04, x64/ARM64. CI exercises temporary installs on these platforms; deployment between independent hosts has not been accepted yet. Use a trusted TLS certificate and follow [the tunnel guide](TRANSPORT-FA.md).
+
+**Important:** `bash install.sh panel` installs application files and the private Node.js runtime only. It does not start a web server or create a systemd service. For an Ubuntu HTTPS service, run `sudo bash quick-panel.sh` from a fresh repository checkout; it asks for the DNS name and matching TLS certificate/key, then enables and health-checks the service. For manual or loopback-only operation, use the foreground command under [Central server](#central-server).
+
+The role installer uses a compatible Node.js 24+ or downloads Node.js 24.24.0 into `~/.local/share/fluxpack` and checks its pinned SHA-256 before extraction. This fallback needs curl or wget, trusted CA certificates, tar, gzip and sha256sum. Agent installation also needs npm registry access. Keep the source checkout for maintenance. Contributor tests with `bash check.sh` require Node.js 24+, npm and OpenSSL on PATH.
+
+## Deployment map
+
+A panel-only installation is for administration and monitoring. A full tunnel deployment consists of one panel plus two independently configured agent hosts: `entry` and `service`. Install `panel` on the central host and `agent` on both tunnel hosts with `bash install.sh ROLE`. The quick Ubuntu panel installer asks for a DNS name and matching TLS certificate, binds to all interfaces and prints its HTTPS URL; allow TCP 8443 only from trusted networks. It installs no agents. Existing loopback-only quick installations are not automatically exposed or migrated. Manual panel installs default to `127.0.0.1`; set `BIND` to a management address reachable by the agents. Follow [TRANSPORT-FA.md](TRANSPORT-FA.md) to create per-pair profiles and select the same transport on both agents. Keep the final destination on the service host's loopback interface.
+
+## Quick panel certificate renewal
+
+The quick installer copies the TLS identity to `/opt/fluxpack-console`; automatic renewal of the original certificate does not update that copy. After renewal, verify the certificate and key match, then apply both while the service is stopped:
+
+    sudo systemctl stop fluxpack-console
+    sudo install -o root -g root -m 644 /etc/letsencrypt/live/panel.example.org/fullchain.pem /opt/fluxpack-console/cert.pem
+    sudo install -o root -g root -m 600 /etc/letsencrypt/live/panel.example.org/privkey.pem /opt/fluxpack-console/key.pem
+    sudo systemctl start fluxpack-console
+    systemctl is-active fluxpack-console
+
+Replace `panel.example.org` with the configured DNS name. Confirm the panel opens with a trusted HTTPS certificate after the service starts.
 
 ## Central server
 
-    bash install.sh panel
-    umask 077
-    export FLUX_STATE="$HOME/.local/state/fluxpack"
-    mkdir -p "$FLUX_STATE"
-    chmod 700 "$FLUX_STATE"
-    cd "$HOME/.local/share/fluxpack/panel"
-    "$HOME/.local/share/fluxpack/bin/panel-node" server.mjs /absolute/fullchain.pem /absolute/privkey.pem "$FLUX_STATE"
+This manual path stays in the foreground and listens only on `127.0.0.1:8443` by default. Replace both certificate paths. Use it for local testing or run it behind a separately configured trusted reverse proxy; do not expose it directly without TLS access controls.
 
-Default 127.0.0.1:8443. Set BIND to the private management address before starting to accept remote agents. Use the certificate DNS name in HTTPS URLs. Authenticate as owner using the private owner.token in FLUX_STATE. Protect the file. Open /health with the same authentication. Use a single panel per directory. Ctrl+C stops the foreground service.
+```bash
+bash install.sh panel
+umask 077
+export FLUX_STATE="$HOME/.local/state/fluxpack"
+mkdir -p "$FLUX_STATE"
+chmod 700 "$FLUX_STATE"
+cd "$HOME/.local/share/fluxpack/panel"
+"$HOME/.local/share/fluxpack/bin/panel-node" server.mjs /absolute/fullchain.pem /absolute/privkey.pem "$FLUX_STATE"
+```
+
+Set `BIND` to a private management address before starting if remote agents must connect. Use the certificate DNS name in HTTPS URLs. Authenticate as owner using the private `owner.token` in `FLUX_STATE`; protect the file. `/health` requires the same authentication. Use a single panel per directory. Ctrl+C stops this foreground server.
 
 ## Headless host
 

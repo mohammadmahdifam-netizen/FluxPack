@@ -5,6 +5,17 @@ fluxpack_panel_install() (
   umask 077
   export PATH=/usr/sbin:/usr/bin:/sbin:/bin
   unset NODE_OPTIONS NODE_PATH
+  if [[ -t 1 && -z ${NO_COLOR:-} ]]; then
+    bold=$'\033[1m'
+    green=$'\033[38;5;85m'
+    cyan=$'\033[36m'
+    reset=$'\033[0m'
+  else
+    bold=''
+    green=''
+    cyan=''
+    reset=''
+  fi
   fail(){ echo "FluxPack: $*" >&2; exit 1; }
   [[ $EUID == 0 ]] || fail 'Run the installer as root (sudo bash).'
   [[ -d /run/systemd/system ]] || fail 'This installation requires Ubuntu with systemd.'
@@ -21,6 +32,31 @@ fluxpack_panel_install() (
     apt-get update
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git ca-certificates openssl curl
   fi
+  if [[ -e "$app" ]]; then
+    [[ -s "$app/hostname" ]] || fail 'Existing loopback-only installation found. Back it up and migrate it manually before enabling direct access.'
+    domain=$(cat "$app/hostname")
+    [[ -z ${PANEL_DOMAIN:-} || "$PANEL_DOMAIN" == "$domain" ]] || fail "Installed domain is $domain; changing it requires a managed migration."
+  else
+    domain=${PANEL_DOMAIN:-}
+    cert=${PANEL_CERT:-}
+    key=${PANEL_KEY:-}
+    if [[ -z "$domain" && -r /dev/tty ]]; then
+      read -r -p 'Panel DNS name (for example panel.example.org): ' domain </dev/tty
+    fi
+    if [[ -z "$cert" && -r /dev/tty ]]; then
+      read -r -p 'TLS full-chain certificate path: ' cert </dev/tty
+    fi
+    if [[ -z "$key" && -r /dev/tty ]]; then
+      read -r -p 'TLS private key path: ' key </dev/tty
+    fi
+    [[ "$domain" =~ ^([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)(\.([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?))*$ && ${#domain} -le 253 ]] || fail 'PANEL_DOMAIN must be a DNS hostname.'
+    [[ "$cert" == /* && -r "$cert" ]] || fail 'PANEL_CERT must be an absolute readable certificate path.'
+    [[ "$key" == /* && -r "$key" ]] || fail 'PANEL_KEY must be an absolute readable private-key path.'
+    openssl x509 -in "$cert" -noout -checkhost "$domain" -checkend 0 >/dev/null || fail 'TLS certificate is invalid, expired or does not cover PANEL_DOMAIN.'
+    cert_pub=$(openssl x509 -in "$cert" -pubkey -noout | openssl pkey -pubin -outform DER | sha256sum | cut -d' ' -f1)
+    key_pub=$(openssl pkey -in "$key" -passin pass: -pubout -outform DER | sha256sum | cut -d' ' -f1)
+    [[ -n "$cert_pub" && "$cert_pub" == "$key_pub" ]] || fail 'TLS certificate and private key do not match or the key is encrypted.'
+  fi
   if [[ ! -e "$app" ]]; then
     [[ ! -e "$unit" && ! -e "$state" && ! -L "$state" && ! -e /var/lib/private/fluxpack-console ]] || fail 'Existing unit or data detected. No changes made.'
     echo '1/3 · Downloading pinned FluxPack panel'
@@ -30,24 +66,25 @@ fluxpack_panel_install() (
     [[ $(git -C "$tmp/src" rev-parse HEAD) == "$rev" ]] || fail 'Unexpected source revision.'
     HOME="$tmp" bash "$tmp/src/install.sh" panel
     base="$tmp/.local/share/fluxpack"
-    "$base/bin/panel-node" -e 'const s=require("node:net").createServer();s.on("error",()=>{console.error("127.0.0.1:8443 is unavailable. Existing services were left untouched.");process.exit(1)});s.listen(8443,"127.0.0.1",()=>s.close())'
+    "$base/bin/panel-node" -e 'const s=require("node:net").createServer();s.on("error",()=>{console.error("0.0.0.0:8443 is unavailable. Existing services were left untouched.");process.exit(1)});s.listen(8443,"0.0.0.0",()=>s.close())'
     mkdir -p /opt
     stage=$(mktemp -d /opt/.fluxpack-console.XXXXXXXX)
     trap 'rm -rf -- "$tmp" "$stage"' EXIT
     install -m 755 "$base/bin/panel-node" "$stage/node"
     install -m 644 "$base"/panel/* "$stage/"
+    install -m 644 "$cert" "$stage/cert.pem"
+    install -m 600 "$key" "$stage/key.pem"
+    printf '%s\n' "$domain" > "$stage/hostname"
     printf '%s\n' "$rev" > "$stage/revision"
-    echo '2/3 · Creating local TLS identity'
-    openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 365 -subj '/CN=localhost' -addext 'subjectAltName=IP:127.0.0.1,DNS:localhost' -keyout "$stage/key.pem" -out "$stage/cert.pem"
-    chmod 600 "$stage/key.pem"
-    chmod 644 "$stage/cert.pem"
+    echo '2/3 · Installing verified TLS identity'
     chmod 755 "$stage"
     mv -T "$stage" "$app"
   fi
+  openssl x509 -in "$app/cert.pem" -noout -checkhost "$domain" -checkend 0 >/dev/null || fail 'Installed TLS certificate is expired or does not cover the configured domain.'
   [[ -f "$app/revision" && $(cat "$app/revision") == "$rev" ]] || fail "Unmanaged installation at $app. No files replaced."
   cat > "$tmp/unit" <<'UNIT'
 [Unit]
-Description=FluxPack private HTTPS panel
+Description=FluxPack HTTPS panel
 After=network.target
 
 [Service]
@@ -56,7 +93,7 @@ StateDirectory=fluxpack-console
 StateDirectoryMode=0700
 WorkingDirectory=/opt/fluxpack-console
 LoadCredential=tls.key:/opt/fluxpack-console/key.pem
-Environment=BIND=127.0.0.1
+Environment=BIND=0.0.0.0
 ExecStart=/opt/fluxpack-console/node server.mjs cert.pem ${CREDENTIALS_DIRECTORY}/tls.key /var/lib/fluxpack-console
 Restart=on-failure
 RestartSec=5
@@ -80,11 +117,17 @@ UNIT
   for i in {1..20}; do
     if systemctl is-active --quiet fluxpack-console.service && [[ -s "$state/owner.token" ]]; then
       if printf 'user = "owner:%s"\n' "$(cat "$state/owner.token")" |
-        curl -q --config - --noproxy '*' -fs --max-time 3 --cacert "$app/cert.pem" https://127.0.0.1:8443/health |
+        curl -q --config - --noproxy '*' --resolve "$domain:8443:127.0.0.1" -fs --max-time 3 "https://$domain:8443/health" |
         "$app/node" -e 'let s="";process.stdin.on("data",x=>s+=x).on("end",()=>{if(!s)process.exit(1);const h=JSON.parse(s);if(h.db!==1||!h.core?.ok)process.exit(1)})'; then
-        echo 'FluxPack ready · https://127.0.0.1:8443 · owner'
-        echo "Show password privately: sudo cat $state/owner.token"
-        echo 'From your computer: ssh -N -L 8443:127.0.0.1:8443 USER@SERVER'
+        printf '\n%b%bFluxPack is ready%b\n' "$bold" "$green" "$reset"
+        printf '  %bPanel%b:    https://%s:8443\n' "$cyan" "$reset" "$domain"
+        printf '  %bUsername%b: owner\n' "$cyan" "$reset"
+        if [[ -t 1 ]]; then
+          printf '  %bPassword%b: %s\n' "$cyan" "$reset" "$(cat "$state/owner.token")"
+        else
+          printf '  Password is stored privately at %s/owner.token\n' "$state"
+        fi
+        printf '  Allow inbound TCP port 8443 only from trusted networks.\n'
         openssl x509 -in "$app/cert.pem" -noout -fingerprint -sha256 -enddate
         exit 0
       fi

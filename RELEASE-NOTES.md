@@ -1,33 +1,25 @@
-# 1.0.0-dev.4 · private evaluation
+# 1.0.0-dev.5 · Ubuntu install clarity and tunnel documentation
 
-Development pre-release only. The protected codec remains 1.0.0. The draft panel requires Node.js 24+ with SQLite. Use fresh private state or an offline copy for migration.
+Developer pre-release. FluxPack Core 1.0.0 remains unchanged.
 
-## New in dev.4
+## What changed
 
-Linux ARM64 QUIC tests now run with the pinned native binding. [CI](https://github.com/mohammadmahdifam-netizen/FluxPack/actions/runs/49122288178) exercised Backhaul 0.7.2 on Ubuntu 24.04 x64 and ARM64 with two supervised processes on loopback. Paqet alpha.21 passed version checks only and is excluded from activation. The picker filters by agent availability and matching peer ports and protocols.
+- `bash install.sh panel` now says explicitly that it installs files/runtime only and does not start the web server.
+- The Ubuntu systemd path is documented separately: `sudo bash quick-panel.sh` asks for a DNS hostname and matching TLS certificate/key, installs the restricted service, and verifies HTTPS health.
+- Persian documentation now includes a panel-settings screenshot, desktop/mobile navigation steps, a tunnel-flow diagram, a comparison of the seven built-in transports, and clear Backhaul/Paqet status.
+- Settings, installation, certificate renewal and manual loopback startup instructions have been clarified. The panel and agent report version `1.0.0-dev.5`.
 
-## Earlier dev.3 results
+## Validation
 
-Fixed TCP and UDP mappings, rollback of partially opened local groups, paired desired-state writes, scheduled throughput checks and JSON history. Local tests cover UDP boundaries on all seven built-in methods, dual-port forwarding, an occupied port and a simulated scheduling clock. The independent external applications are not shipped. The two sides can apply a requested change at different times.
+Run `FLUX_SMOKE=1 bash check.sh` for the local suite, including Core, panel, agent, seven transport, install/update/rollback and smoke coverage. The GitHub Actions workflow also contains an Ubuntu 24.04 systemd test for the quick panel installer.
 
-## Transport evaluation
+## Known limitations
 
-Seven internal modes passed a loopback test with distinct certificates and two simultaneous 70,001-byte random streams per mode, plus a short bidirectional throughput measurement. HTTPS activation, transfer, measurement and stop were exercised with two controller instances for TCP. Untrusted TCP client rejection was tested separately. The panel requests each side independently. FluxSplit separates directions into two connections to the same endpoint. Up to eight mappings can share a method. UDP messages are length-framed inside ordered streams. This can add latency under loss. The throughput test uses the first mapping. Stage the two ends on a private test network before further use.
+- Cross-host acceptance on independent public servers is not complete. Local transport tests do not guarantee Internet performance.
+- The quick installer needs a DNS name and a valid matching certificate/key. Certificate renewals must be copied into the protected service directory and the service restarted; they are not automatic.
+- Paqet data forwarding is not verified and remains disabled. Backhaul is a separately installed external engine.
+- `bash install.sh panel` is a runtime/file installer, not a public web-panel installer. Use `quick-panel.sh` for the managed Ubuntu HTTPS service, or follow the manual foreground instructions in `INSTALL.md`.
 
-## Linux validation
+## Previous pre-release
 
-[Initial matrix](https://github.com/mohammadmahdifam-netizen/FluxPack/actions/runs/49120996224) passed on Ubuntu 22.04 and 24.04 with Node 24 and 26 for x64 and ARM64. Both QUIC cases are skipped on ARM64. See the run for this revision for the additional installed-process checks.
-
-## Evidence
-
-Local Windows x64, Node 26.15.0. Twelve Core tests, ten application tests and eighteen transport tests passed. These include loopback HTTPS, nine concurrent simulated reporting clients, expiry, retry after reporting silence with an advanced test clock, migration fixtures, retention, integrity checks, account permissions, role staging, agent update and code rollback. One run of 45 reports took 108 ms with process RSS 73 MiB at the end. This is a short test, not a capacity estimate. Preview navigation checked at 390 and 1366 CSS pixels across all five pages. No authenticated browser end-to-end run. GitHub and Telegram tests use mocks. No external notifications sent.
-
-CORE-FA.md was 5945 bytes. Fast produced 2546 bytes, balanced 2359 and dense 2221. All three passed read-back. The synthetic 100 MiB Core fixture is separate.
-
-## Remaining release gates
-
-- Real systemd lifecycle, multi-host recovery, upgrade from a deployed instance, timer and restore drills. Check the Actions run for this exact revision before deployment.
-- Full English localization, configurable time zones, per-agent installation guidance, detailed local error telemetry, service health beyond Core, full log browsing and rotation, warning explanations, dashboards for long-term performance and complete session controls.
-- Client certificates for the management API, two-factor login, interactive password changes, managed secret storage, release notification and changelog UI. Telegram delivery and GitHub lookup require live validation.
-- Signed release chain, verified downloads, unattended rollback, CI publication, project license decision, long-running memory and load tests, failure injection and production security review.
-- Two-host acceptance and Paqet traffic remain unverified. Weekly and monthly statistics require sufficient retained history. Rolling credentials resets the recent chart and current cumulative sample. Older daily aggregates remain.
+See the [dev.4 release](https://github.com/mohammadmahdifam-netizen/FluxPack/releases/tag/v1.0.0-dev.4) for earlier transport and ARM64 evaluation results.

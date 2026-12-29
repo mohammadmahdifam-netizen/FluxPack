@@ -20,7 +20,9 @@ cp ../test.key ../invalid.key
 npm ci --ignore-scripts --no-audit --no-fund
 node check-core.mjs
 NODE_EXTRA_CA_CERTS="$tmp/test.crt" node --test test.mjs core.test.mjs transport.test.mjs
-HOME="$tmp/home" bash install.sh panel
+panel_install=$(HOME="$tmp/home" bash install.sh panel)
+printf '%s\n' "$panel_install"
+grep -F 'Runtime installed. The HTTPS panel is not running yet.' <<< "$panel_install"
 test -f "$tmp/home/.local/share/fluxpack/panel/store.mjs"
 HOME="$tmp/home" bash install.sh agent
 test -f "$tmp/home/.local/share/fluxpack/agent/agent.mjs"

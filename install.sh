@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd -- "$(dirname -- "$0")"
-printf '\033[38;5;85m\n  ◈  F L U X P A C K   |   1.0.0-dev.4\n  ──────────────────────────────────────\033[0m\n'
+printf '\033[38;5;85m\n  ◈  F L U X P A C K   |   1.0.0-dev.5\n  ──────────────────────────────────────\033[0m\n'
 role=${1:-}
 if [[ -z "$role" ]]; then
   printf '  1   Central dashboard\n  2   Headless metrics agent\n  3   Local archive utility\n\n'
@@ -65,4 +65,11 @@ exe=$(node -p 'process.execPath')
 if [[ "$action" != uninstall ]]; then
   ln -sfnT "$exe" "$base/bin/$role-node"
   printf 'FluxPack runtime: %s\n' "$base/bin/$role-node"
+fi
+if [[ "$role" == panel && "$action" == install ]]; then
+  printf '%s\n' \
+    'Runtime installed. The HTTPS panel is not running yet.' \
+    'For a complete Ubuntu systemd install, run as root: bash quick-panel.sh (or sudo bash quick-panel.sh).' \
+    'The quick installer asks for a DNS name and its matching TLS certificate and key.' \
+    'For manual or loopback-only startup, follow INSTALL.md.'
 fi
