@@ -4,6 +4,18 @@ Development pre-release for Ubuntu 22.04/24.04, x64/ARM64. CI exercises temporar
 
 **Important:** `bash install.sh panel` installs application files and the private Node.js runtime only. It does not start a web server or create a systemd service. For an Ubuntu HTTPS service, run `sudo bash quick-panel.sh` from a fresh repository checkout; it asks for the DNS name and matching TLS certificate/key, then enables and health-checks the service. For manual or loopback-only operation, use the foreground command under [Central server](#central-server).
 
+If the role installer printed `panel install OK`, that step succeeded: the code and runtime are installed under the invoking user's home directory, but no web server is listening yet. From that checkout, run `bash quick-panel.sh` as root, or `sudo bash quick-panel.sh` as a regular account, after preparing the DNS name and certificate. The quick installer validates the certificate, copies the TLS identity into its protected service directory, creates and starts the systemd service, then verifies panel health.
+
+For a Let's Encrypt certificate on a host where port 80 is available, one option is:
+
+```bash
+sudo apt update
+sudo apt install -y certbot
+sudo certbot certonly --standalone -d panel.example.org
+```
+
+Replace the example hostname. Its DNS record must point to this host, and TCP port 80 must be reachable during standalone validation. Use the resulting `fullchain.pem` and `privkey.pem` paths when the quick installer prompts.
+
 The role installer uses a compatible Node.js 24+ or downloads Node.js 24.24.0 into `~/.local/share/fluxpack` and checks its pinned SHA-256 before extraction. This fallback needs curl or wget, trusted CA certificates, tar, gzip and sha256sum. Agent installation also needs npm registry access. Keep the source checkout for maintenance. Contributor tests with `bash check.sh` require Node.js 24+, npm and OpenSSL on PATH.
 
 ## Deployment map

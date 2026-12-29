@@ -40,6 +40,8 @@ Repeat on the other host. Then create a separate private TLS identity for the pa
 
 On Ubuntu x64 and ARM64, install.sh automatically provisions a private, checksum-verified Node.js runtime if needed. No system Node.js changes are made. These commands create a fresh checkout. For an existing installation use the update procedure in INSTALL.md.
 
+If you already ran `bash install.sh panel` and saw `panel install OK`, the files were installed successfully; the web service simply has not been started. From that same checkout, prepare a valid certificate for your DNS name, then run `bash quick-panel.sh` as root (`sudo bash quick-panel.sh` from a regular account). No reinstall is needed.
+
     git clone --depth 1 --branch main https://github.com/mohammadmahdifam-netizen/FluxPack.git FluxPack-panel && bash FluxPack-panel/install.sh panel
     git clone --depth 1 --branch main https://github.com/mohammadmahdifam-netizen/FluxPack.git FluxPack-agent && bash FluxPack-agent/install.sh agent
 
